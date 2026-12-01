@@ -4,7 +4,8 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     SPCONV_ALGO=native \
     ATTN_BACKEND=xformers \
-    HF_HOME=/workspace/huggingface
+    HF_HOME=/workspace/huggingface \
+    PYTHONPATH=/opt/trellis
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git build-essential ninja-build libgl1 libglib2.0-0 \
@@ -18,4 +19,5 @@ RUN ./setup.sh --basic --xformers --spconv --kaolin --nvdiffrast \
 
 COPY workers/trellis/handler.py /opt/worker/handler.py
 WORKDIR /opt/worker
+RUN python -c "import trellis; import runpod"
 CMD ["python", "-u", "handler.py"]
