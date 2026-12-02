@@ -47,16 +47,18 @@ def handler(job):
     effective_seed = secrets.randbelow(2_147_483_647) if seed == -1 else seed
     with torch.inference_mode():
         outputs = get_pipeline().run(prompt.strip(), seed=effective_seed, formats=["mesh", "gaussian"])
+
+    with torch.enable_grad():
         glb = postprocessing_utils.to_glb(
             outputs["gaussian"][0],
             outputs["mesh"][0],
             simplify=0.98,
             texture_size=512,
         )
-        with tempfile.TemporaryDirectory(prefix="kerniq-trellis-") as directory:
-            output_path = Path(directory) / "asset.glb"
-            glb.export(str(output_path))
-            data = output_path.read_bytes()
+    with tempfile.TemporaryDirectory(prefix="kerniq-trellis-") as directory:
+        output_path = Path(directory) / "asset.glb"
+        glb.export(str(output_path))
+        data = output_path.read_bytes()
 
     if len(data) > MAX_GLB_BYTES:
         raise RuntimeError("Generated GLB exceeds the 8 MiB output limit")
