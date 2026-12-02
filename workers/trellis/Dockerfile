@@ -27,5 +27,7 @@ RUN git clone --depth 1 --branch v0.3.5 https://github.com/NVlabs/nvdiffrast.git
 
 COPY workers/trellis/handler.py /opt/worker/handler.py
 WORKDIR /opt/worker
+RUN apt-get update && apt-get install -y --no-install-recommends libusb-1.0-0 \
+    && rm -rf /var/lib/apt/lists/*
 RUN python -c "import trellis; import runpod"
 CMD ["python", "-u", "handler.py"]
