@@ -19,7 +19,7 @@ RUN ./setup.sh --basic \
     && pip install --no-cache-dir runpod
 RUN pip install --no-cache-dir xformers==0.0.27.post2 --index-url https://download.pytorch.org/whl/cu118
 RUN pip install --no-cache-dir spconv-cu118
-RUN pip install --no-cache-dir https://nvidia-kaolin.s3.us-east-2.amazonaws.com/torch-2.4.0_cu121/kaolin-0.16.0-cp310-cp310-linux_x86_64.whl
+RUN pip install --no-cache-dir https://nvidia-kaolin.s3.us-east-2.amazonaws.com/torch-2.4.0_cu121/kaolin-0.16.0-cp311-cp311-linux_x86_64.whl
 RUN git clone --depth 1 https://github.com/NVlabs/nvdiffrast.git /tmp/nvdiffrast \
     && pip install --no-cache-dir /tmp/nvdiffrast
 
