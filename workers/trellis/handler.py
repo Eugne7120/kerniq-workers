@@ -1,4 +1,5 @@
 import base64
+import copy
 import os
 import struct
 import tempfile
@@ -45,13 +46,22 @@ def handler(job):
         raise ValueError("seed must be -1 or a positive 32-bit integer")
 
     effective_seed = secrets.randbelow(2_147_483_647) if seed == -1 else seed
-    with torch.inference_mode():
+    with torch.no_grad():
         outputs = get_pipeline().run(prompt.strip(), seed=effective_seed, formats=["mesh", "gaussian"])
 
+    def exportable_copy(value):
+        result = copy.copy(value)
+        for name, attribute in vars(value).items():
+            if isinstance(attribute, torch.Tensor):
+                setattr(result, name, attribute.clone())
+        return result
+
+    appearance = exportable_copy(outputs["gaussian"][0])
+    mesh = exportable_copy(outputs["mesh"][0])
     with torch.enable_grad():
         glb = postprocessing_utils.to_glb(
-            outputs["gaussian"][0],
-            outputs["mesh"][0],
+            appearance,
+            mesh,
             simplify=0.98,
             texture_size=512,
         )
