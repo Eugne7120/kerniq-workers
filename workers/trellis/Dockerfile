@@ -24,11 +24,15 @@ RUN pip install --no-cache-dir transformers==4.46.3 numpy==1.26.4 opencv-python-
 RUN pip uninstall -y kernels
 RUN git clone --depth 1 --branch v0.3.5 https://github.com/NVlabs/nvdiffrast.git /tmp/nvdiffrast \
     && pip install --no-cache-dir --no-build-isolation /tmp/nvdiffrast
+ARG MIP_SPLATTING_COMMIT=dda02ab5ecf45d6edb8c540d9bb65c7e451345a9
+RUN git clone --recurse-submodules --depth 1 https://github.com/autonomousvision/mip-splatting.git /tmp/mip-splatting \
+    && git -C /tmp/mip-splatting checkout ${MIP_SPLATTING_COMMIT} \
+    && pip install --no-cache-dir --no-build-isolation /tmp/mip-splatting/submodules/diff-gaussian-rasterization
 
 COPY workers/trellis/handler.py /opt/worker/handler.py
 WORKDIR /opt/worker
 RUN apt-get update && apt-get install -y --no-install-recommends libusb-1.0-0 \
     && rm -rf /var/lib/apt/lists/*
 RUN conda install -y -c conda-forge libstdcxx-ng=12
-RUN python -c "import trellis; import runpod"
+RUN python -c "import trellis; import runpod; import diff_gaussian_rasterization"
 CMD ["python", "-u", "handler.py"]
