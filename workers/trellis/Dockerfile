@@ -29,5 +29,6 @@ COPY workers/trellis/handler.py /opt/worker/handler.py
 WORKDIR /opt/worker
 RUN apt-get update && apt-get install -y --no-install-recommends libusb-1.0-0 \
     && rm -rf /var/lib/apt/lists/*
+RUN conda install -y -c conda-forge libstdcxx-ng=12
 RUN python -c "import trellis; import runpod"
 CMD ["python", "-u", "handler.py"]
